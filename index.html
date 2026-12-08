@@ -35,6 +35,12 @@ button{font-family:inherit;cursor:pointer;border:none}
 .stage{position:relative;border-radius:24px;overflow:hidden;background:#0c2436;box-shadow:0 12px 26px #17324a30}
 .stage video,.stage .stage-img{display:block;width:100%;height:340px;object-fit:cover;object-position:50% 28%}
 .stage .stage-img{background-size:cover;background-position:50% 28%}
+.stage.tall{margin:0 -12px;border-radius:0 0 24px 24px}
+.stage.tall video,.stage.tall .stage-img{height:57vh;min-height:390px}
+.thinking{animation:think 3.6s ease-in-out infinite;transform-origin:50% 92%}
+@keyframes think{0%,100%{transform:rotate(0deg) translateY(0)}30%{transform:rotate(1.6deg) translateY(7px)}55%{transform:rotate(0deg) translateY(0)}80%{transform:rotate(-1.2deg) translateY(5px)}}
+.mpop{position:absolute;right:14px;top:12px;z-index:6;font-size:24px;font-weight:900;color:#8a5a00;background:#ffe9a8;border:3px solid #f2b705;padding:5px 13px;border-radius:999px;animation:rise 1.5s ease forwards;pointer-events:none}
+@keyframes rise{0%{transform:translateY(12px) scale(.6);opacity:0}25%{opacity:1;transform:translateY(0) scale(1.12)}70%{opacity:1}100%{transform:translateY(-30px);opacity:0}}
 .breathe{animation:breathe 3.8s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 .stage.happy .stage-img{animation:happyB .55s ease 3}
@@ -42,7 +48,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 .stage.sad .stage-img{animation:none;transform:scale(.97) translateY(4px);filter:saturate(.7) brightness(.94)}
 .stage-msg{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;background:#fffffff0;border-radius:999px;padding:5px 16px;font-weight:800;font-size:16px;white-space:nowrap;box-shadow:0 4px 10px #0003}
 .qbox{background:#ffffffee;border-radius:22px;padding:16px;margin-top:12px;box-shadow:0 8px 18px #17324a22}
-.qprompt{font-size:24px;font-weight:900;text-align:center;margin:2px 0 6px}
+.qprompt{font-size:27px;font-weight:900;text-align:center;margin:2px 0 6px}
 .qsub{text-align:center;color:#5b7a90;font-weight:700;margin-bottom:8px}
 .speakbtn{display:block;margin:6px auto;background:#118ab2;color:#fff;font-size:30px;border-radius:50%;width:74px;height:74px;box-shadow:0 8px 16px #118ab255}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
@@ -61,7 +67,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 .charcard .nm{padding:8px 12px;font-weight:900;font-size:17px}
 .charcard .st{padding:0 12px 10px;font-size:13px;font-weight:700;color:#5b7a90}
 .charcard.locked img{filter:grayscale(.85) brightness(.75)}
-.scene{position:relative;border-radius:24px;overflow:hidden;height:300px;background-size:cover;background-position:50% 35%;box-shadow:0 12px 26px #17324a30}
+.scene{position:relative;border-radius:24px;overflow:hidden;height:340px;background-size:cover;background-position:50% 35%;box-shadow:0 12px 26px #17324a30}
 .scene .track{position:absolute;left:5%;right:5%;bottom:52px;display:flex;justify-content:space-between}
 .scene .dot{width:16px;height:16px;border-radius:50%;background:#ffffffb0;border:2px solid #0c4a73}
 .scene .dot.done{background:#ffb703}
@@ -97,23 +103,29 @@ const LANGS=[
  {f:'🇧🇷',n:'Português',c:'pt-BR'}
 ];
 const CAST=[
- {id:'draguito',en:'Draguito',es:'Draguito',e:'🐉',video:true,need:0},
- {id:'fox',en:'Baby Fox',es:'Zorrito',e:'🦊',video:true,need:0},
- {id:'panda',en:'Baby Panda',es:'Panda',e:'🐼',video:true,need:1},
- {id:'lion',en:'Baby Lion',es:'Leoncito',e:'🦁',video:false,need:2},
- {id:'elephant',en:'Baby Elephant',es:'Elefantito',e:'🐘',video:false,need:3},
- {id:'monkey',en:'Baby Monkey',es:'Monito',e:'🐵',video:false,need:5},
- {id:'parrot',en:'Baby Parrot',es:'Lorito',e:'🦜',video:false,need:7},
- {id:'bunny',en:'Baby Bunny',es:'Conejito',e:'🐰',video:false,need:9},
- {id:'owl',en:'Baby Owl',es:'Buhito',e:'🦉',video:false,need:11}
+ {id:'draguito',hab:{en:'Magical forest',es:'Bosque mágico'},en:'Draguito',es:'Draguito',e:'🐉',video:true,think:true,need:0},
+ {id:'fox',hab:{en:'Flower forest',es:'Bosque de flores'},en:'Baby Fox',es:'Zorrito',e:'🦊',video:true,need:0},
+ {id:'panda',hab:{en:'Bamboo forest',es:'Bosque de bambú'},en:'Baby Panda',es:'Panda',e:'🐼',video:true,need:1},
+ {id:'lion',hab:{en:'Sunny savanna',es:'Sabana soleada'},en:'Baby Lion',es:'Leoncito',e:'🦁',video:false,need:2},
+ {id:'elephant',hab:{en:'Golden savanna',es:'Sabana dorada'},en:'Baby Elephant',es:'Elefantito',e:'🐘',video:false,need:3},
+ {id:'monkey',hab:{en:'Jungle',es:'Selva'},en:'Baby Monkey',es:'Monito',e:'🐵',video:false,need:5},
+ {id:'parrot',hab:{en:'Tropical jungle',es:'Selva tropical'},en:'Baby Parrot',es:'Lorito',e:'🦜',video:false,need:7},
+ {id:'bunny',hab:{en:'Flower meadow',es:'Pradera de flores'},en:'Baby Bunny',es:'Conejito',e:'🐰',video:false,need:9},
+ {id:'owl',hab:{en:'Moonlit forest',es:'Bosque de luna'},en:'Baby Owl',es:'Buhito',e:'🦉',video:false,need:11}
 ];
 const S={
- en:{greet:"Hi! I'm Draguito 🐉",learn:'I want to learn',play:'Play',playSub:'Games with your friends',adv:'Adventure',advSub:'10 questions · a trip with your companion',chars:'My Characters',charsSub:'See and choose your companion',change:'Change',withYou:'plays with you',listen:'Listen & Pick',listenSub:'Hear the word, pick the meaning',words:'Pick the Word',wordsSub:'See the meaning, pick the word',picture:'Picture Words',pictureSub:'See the picture, pick the word',memory:'Memory Pairs',memorySub:'Match the word pairs',tap:'Tap to listen',pickWord:'Pick the right word',pickMeaning:'Pick the right meaning',great:'Great job!',almost:'Almost… it was',score:'You got',of:'of',again:'Play again',menu:'Menu',home:'Home',passed:'Quizzes passed',locked:'Locked',needPass:'Pass {n} quizzes to unlock',yourFriend:'Your companion',choose:'Choose your companion',finish:'You did it!',advDone:'made it all the way across!',newChar:'New character unlocked!',seeIt:'See it!',keep:'Keep playing',round:'Question',stars:'stars'},
- es:{greet:'¡Hola! Soy Draguito 🐉',learn:'Quiero aprender',play:'Jugar',playSub:'Juegos con tus amigos',adv:'Aventura',advSub:'10 preguntas · un viaje con tu compañero',chars:'Mis Personajes',charsSub:'Mira y elige a tu compañero',change:'Cambiar',withYou:'juega contigo',listen:'Escucha y Elige',listenSub:'Escucha la palabra y elige su significado',words:'Elige la Palabra',wordsSub:'Mira el significado y elige la palabra',picture:'Palabras con Dibujo',pictureSub:'Mira el dibujo y elige la palabra',memory:'Pares de Memoria',memorySub:'Encuentra las parejas de palabras',tap:'Toca para escuchar',pickWord:'Elige la palabra correcta',pickMeaning:'Elige el significado correcto',great:'¡Muy bien!',almost:'Casi… era',score:'Acertaste',of:'de',again:'Jugar otra vez',menu:'Menú',home:'Inicio',passed:'Quizzes pasados',locked:'Bloqueado',needPass:'Pasa {n} quizzes para desbloquear',yourFriend:'Tu compañero',choose:'Elige a tu compañero',finish:'¡Lo lograste!',advDone:'¡llegó hasta el final!',newChar:'¡Nuevo personaje desbloqueado!',seeIt:'¡Verlo!',keep:'Seguir jugando',round:'Pregunta',stars:'estrellas'}
+ en:{greet:"Hi! I'm Draguito 🐉",learn:'I want to learn',play:'Play',playSub:'Games with your friends',adv:'Adventure',advSub:'10 questions · a trip with your companion',chars:'My Characters',charsSub:'See and choose your companion',change:'Change',withYou:'plays with you',listen:'Listen & Pick',listenSub:'Hear the word, pick the meaning',words:'Pick the Word',wordsSub:'See the meaning, pick the word',picture:'Picture Words',pictureSub:'See the picture, pick the word',memory:'Memory Pairs',memorySub:'Match the word pairs',tap:'Tap to listen',pickWord:'Pick the right word',pickMeaning:'Pick the right meaning',great:'Great job!',almost:'Almost… it was',retry:'Almost… try again! You can do it 💪',medals:'Medals',score:'You got',of:'of',again:'Play again',menu:'Menu',home:'Home',passed:'Quizzes passed',locked:'Locked',needPass:'Pass {n} quizzes to unlock',yourFriend:'Your companion',choose:'Choose your companion',finish:'You did it!',advDone:'made it all the way across!',newChar:'New character unlocked!',seeIt:'See it!',keep:'Keep playing',round:'Question',stars:'stars'},
+ es:{greet:'¡Hola! Soy Draguito 🐉',learn:'Quiero aprender',play:'Jugar',playSub:'Juegos con tus amigos',adv:'Aventura',advSub:'10 preguntas · un viaje con tu compañero',chars:'Mis Personajes',charsSub:'Mira y elige a tu compañero',change:'Cambiar',withYou:'juega contigo',listen:'Escucha y Elige',listenSub:'Escucha la palabra y elige su significado',words:'Elige la Palabra',wordsSub:'Mira el significado y elige la palabra',picture:'Palabras con Dibujo',pictureSub:'Mira el dibujo y elige la palabra',memory:'Pares de Memoria',memorySub:'Encuentra las parejas de palabras',tap:'Toca para escuchar',pickWord:'Elige la palabra correcta',pickMeaning:'Elige el significado correcto',great:'¡Muy bien!',almost:'Casi… era',retry:'Casi… ¡inténtalo otra vez! Tú puedes 💪',medals:'Medallas',score:'Acertaste',of:'de',again:'Jugar otra vez',menu:'Menú',home:'Inicio',passed:'Quizzes pasados',locked:'Bloqueado',needPass:'Pasa {n} quizzes para desbloquear',yourFriend:'Tu compañero',choose:'Elige a tu compañero',finish:'¡Lo lograste!',advDone:'¡llegó hasta el final!',newChar:'¡Nuevo personaje desbloqueado!',seeIt:'¡Verlo!',keep:'Seguir jugando',round:'Pregunta',stars:'estrellas'}
 };
 let store=JSON.parse(localStorage.getItem('draguito-v1')||'{}');
 let ui=store.ui||'es', target=(store.target!=null?store.target:0), passes=store.passes||0, stars=store.stars||0, companion=store.companion||'draguito';
-function save(){store={ui,target,passes,stars,companion};localStorage.setItem('draguito-v1',JSON.stringify(store))}
+let medals=store.medals||{};
+function save(){store={ui,target,passes,stars,companion,medals};localStorage.setItem('draguito-v1',JSON.stringify(store))}
+function totalMedals(){return Object.values(medals).reduce((a,b)=>a+b,0)}
+function earnMedal(){medals[companion]=(medals[companion]||0)+1;save();const st=document.getElementById('stage')||document.querySelector('.scene');if(st){const d=document.createElement('div');d.className='mpop';d.textContent='🏅 +1';st.appendChild(d);setTimeout(()=>d.remove(),1550)}}
+function think(){const st=document.getElementById('stage');if(!st)return;const c=charById(companion);
+ if(c.video){const v=document.getElementById('stageVid');if(v){if(c.think){v.loop=true;if(!v.src.endsWith('-think.mp4')){v.src='assets/'+c.id+'-think.mp4';v.play().catch(()=>{})}}else v.classList.add('thinking')}}
+ else{const im=st.querySelector('.stage-img');if(im)im.classList.add('thinking')}}
 function t(){return S[ui]}
 function uiCol(){return ui==='es'?1:0}
 function tgtCol(){let u=uiCol();return target===u?(u===0?1:0):target}
@@ -122,16 +134,16 @@ function unlocked(c){return passes>=c.need}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function speak(txt){try{const u=new SpeechSynthesisUtterance(txt);u.lang=LANGS[tgtCol()].c;u.rate=0.92;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 const app=document.getElementById('app');
-function topbar(){return '<div class="topbar"><span class="brand">DRAGUITO</span><span><span class="pill">⭐ '+stars+'</span> <button class="pill" onclick="toggleUI()">'+(ui==='es'?'EN':'ES')+'</button></span></div>'}
+function topbar(){return '<div class="topbar"><span class="brand">DRAGUITO</span><span><span class="pill">⭐ '+stars+'</span> <span class="pill">🏅 '+totalMedals()+'</span> <button class="pill" onclick="toggleUI()">'+(ui==='es'?'EN':'ES')+'</button></span></div>'}
 function toggleUI(){ui=ui==='es'?'en':'es';save();home()}
 function setTarget(i){target=i;save();home()}
 function setCompanion(id){companion=id;save();home()}
-function stageHTML(cid,msg){const c=charById(cid);
- if(c.video)return '<div class="stage" id="stage"><video id="stageVid" autoplay muted loop playsinline src="assets/'+cid+'-idle.mp4"></video><span class="stage-msg">'+(msg||'')+'</span></div>';
- return '<div class="stage" id="stage"><div class="stage-img breathe" style="background-image:url(assets/'+cid+'.webp)"></div><span class="stage-msg">'+(msg||'')+'</span></div>'}
+function stageHTML(cid,msg,tall){const c=charById(cid);const cls='stage'+(tall?' tall':'');
+ if(c.video)return '<div class="'+cls+'" id="stage"><video id="stageVid" autoplay muted loop playsinline src="assets/'+cid+'-idle.mp4"></video><span class="stage-msg">'+(msg||'')+'</span></div>';
+ return '<div class="'+cls+'" id="stage"><div class="stage-img breathe" style="background-image:url(assets/'+cid+'.webp)"></div><span class="stage-msg">'+(msg||'')+'</span></div>'}
 function react(ok,msg){const st=document.getElementById('stage');if(!st)return;const c=charById(companion);
  const m=st.querySelector('.stage-msg');if(m&&msg)m.textContent=msg;
- if(c.video){const v=document.getElementById('stageVid');if(v){v.loop=false;v.src='assets/'+c.id+(ok?'-happy.mp4':'-sad.mp4');v.play().catch(()=>{});v.onended=()=>{v.loop=true;v.src='assets/'+c.id+'-idle.mp4';v.play().catch(()=>{})}}}
+ if(c.video){const v=document.getElementById('stageVid');if(v){v.classList.remove('thinking');v.loop=false;v.src='assets/'+c.id+(ok?'-happy.mp4':'-sad.mp4');v.play().catch(()=>{});v.onended=()=>{v.loop=true;v.src='assets/'+c.id+'-idle.mp4';v.play().catch(()=>{})}}}
  else{st.classList.remove('happy','sad');void st.offsetWidth;st.classList.add(ok?'happy':'sad');setTimeout(()=>st.classList.remove('happy','sad'),1800)}}
 function home(){const c=charById(companion);const tr=t();
  app.innerHTML=topbar()
@@ -152,7 +164,7 @@ function gamesMenu(){const tr=t();
  window.scrollTo(0,0)}
 function collection(pick){const tr=t();
  app.innerHTML=topbar()+'<h2 class="title">🐾 '+tr.chars+'</h2><p class="sub">'+tr.passed+': '+passes+'</p><div class="grid">'
- +CAST.map(c=>{const u=unlocked(c);return '<button class="charcard'+(u?'':' locked')+'" onclick="charTap(\''+c.id+'\','+(pick?'true':'false')+')"><img src="assets/'+c.id+'.webp"><div class="nm">'+(ui==='es'?c.es:c.en)+' '+c.e+'</div><div class="st">'+(u?(companion===c.id?'⭐ '+tr.yourFriend:tr.choose):'🔒 '+tr.needPass.replace('{n}',c.need))+'</div></button>'}).join('')
+ +CAST.map(c=>{const u=unlocked(c);return '<button class="charcard'+(u?'':' locked')+'" onclick="charTap(\''+c.id+'\','+(pick?'true':'false')+')"><img src="assets/'+c.id+'.webp"><div class="nm">'+(ui==='es'?c.es:c.en)+' '+c.e+'</div><div class="st">🏡 '+(ui==='es'?c.hab.es:c.hab.en)+'<br>🏅 ×'+(medals[c.id]||0)+'<br>'+(u?(companion===c.id?'⭐ '+tr.yourFriend:tr.choose):'🔒 '+tr.needPass.replace('{n}',c.need))+'</div></button>'}).join('')
  +'</div><div class="btnrow"><button class="btn ghost" onclick="home()">🏠 '+tr.home+'</button></div>';
  window.scrollTo(0,0)}
 function charTap(id,pick){const c=charById(id);const tr=t();
@@ -169,26 +181,27 @@ function makeQ(mode){const tc=tgtCol(),uc=uiCol();let item;
  return {item,correct,opts:shuffle(opts),mode}}
 function startQuiz(mode){Q={mode,round:0,score:0,cur:null};nextQ()}
 function nextQ(){const tr=t();if(Q.round>=5)return quizEnd();
- Q.cur=makeQ(Q.mode);Q.round++;
+ Q.cur=makeQ(Q.mode);Q.round++;Q.tried=false;
  const q=Q.cur;let prompt='';
  if(Q.mode==='listen')prompt='<button class="speakbtn" onclick="speak(Q.cur.item.row[tgtCol()])">🔊</button><div class="qsub">'+tr.tap+'</div>';
  else if(Q.mode==='words')prompt='<div class="qprompt">'+q.item.row[uiCol()]+'</div><div class="qsub">'+tr.pickWord+'</div>';
  else prompt='<div class="qprompt" style="font-size:74px">'+q.item.emoji+'</div><div class="qsub">'+tr.pickWord+'</div>';
- app.innerHTML=topbar()+stageHTML(companion,'')
+ app.innerHTML=topbar()+stageHTML(companion,'',true)
  +'<div class="qbox">'+prompt+'<div class="opts">'+q.opts.map(o=>'<button class="opt" onclick="answer(this,\''+o.replace(/'/g,"\\'")+'\')">'+o+'</button>').join('')+'</div><div class="feedback" id="fb"></div><div class="progress">'+tr.round+' '+Q.round+' / 5 · ⭐ '+Q.score+'</div></div>';
  if(Q.mode==='listen')setTimeout(()=>speak(q.item.row[tgtCol()]),450);
+ think();
  window.scrollTo(0,0)}
 function answer(btn,val){const tr=t();const q=Q.cur;const ok=val===q.correct;
- document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.textContent===q.correct)b.classList.add('right');else if(b===btn)b.classList.add('wrong')});
- if(ok){Q.score++;stars++;react(true,tr.great);document.getElementById('fb').textContent='🎉 '+tr.great}
- else{react(false,'');document.getElementById('fb').textContent=tr.almost+' '+q.correct}
- save();setTimeout(nextQ,ok?1500:2300)}
-function quizEnd(){const tr=t();const passed=Q.score>=3;let newChar=null;
+ if(!ok){Q.tried=true;btn.disabled=true;btn.classList.add('wrong');react(false,'');document.getElementById('fb').textContent=tr.retry;return}
+ document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.textContent===q.correct)b.classList.add('right')});
+ if(!Q.tried)Q.score++;stars++;earnMedal();react(true,tr.great);document.getElementById('fb').textContent='🎉 '+tr.great;
+ save();setTimeout(nextQ,1500)}
+function quizEnd(){const tr=t();const passed=true;let newChar=null;
  const before=CAST.filter(unlocked).length;
  if(passed){passes++;const after=CAST.filter(unlocked);if(after.length>before)newChar=after[after.length-1]}
  save();const c=charById(companion);
  app.innerHTML=topbar()+'<h2 class="title">🏆 '+tr.finish+'</h2>'+stageHTML(companion,'')
- +'<div class="qbox"><div class="stars">'+'⭐'.repeat(Math.max(1,Math.round(Q.score/5*3)))+'</div><p class="qprompt">'+tr.score+' '+Q.score+' '+tr.of+' 5</p><div class="btnrow"><button class="btn" onclick="startQuiz(Q.mode)">'+tr.again+'</button><button class="btn ghost" onclick="gamesMenu()">'+tr.menu+'</button><button class="btn ghost" onclick="home()">🏠 '+tr.home+'</button></div></div>';
+ +'<div class="qbox"><div class="stars">'+'⭐'.repeat(Math.max(1,Math.round(Q.score/5*3)))+'</div><p class="qprompt">'+tr.score+' '+Q.score+' '+tr.of+' 5</p><p class="sub">🏅 '+tr.medals+' · '+(ui==='es'?c.es:c.en)+': ×'+(medals[companion]||0)+' · 🏅 '+totalMedals()+'</p><div class="btnrow"><button class="btn" onclick="startQuiz(Q.mode)">'+tr.again+'</button><button class="btn ghost" onclick="gamesMenu()">'+tr.menu+'</button><button class="btn ghost" onclick="home()">🏠 '+tr.home+'</button></div></div>';
  react(true,'');
  if(newChar)setTimeout(()=>unlockOverlay(newChar),900);
  window.scrollTo(0,0)}
@@ -208,7 +221,7 @@ function flipCard(i){if(MEM.lock)return;const cd=MEM.cards[i];const el=document.
  if(el.classList.contains('open')||el.classList.contains('done'))return;
  el.classList.add('open');el.textContent=cd.txt;MEM.open.push(i);
  if(MEM.open.length===2){const[a,b]=MEM.open;const A=MEM.cards[a],B=MEM.cards[b];
-  if(A.k===B.k&&A.lang!==B.lang){document.getElementById('mc'+a).classList.add('done');document.getElementById('mc'+b).classList.add('done');MEM.open=[];MEM.done++;stars++;save();react(true,t().great);speak(A.lang==='t'?A.txt:B.txt);
+  if(A.k===B.k&&A.lang!==B.lang){document.getElementById('mc'+a).classList.add('done');document.getElementById('mc'+b).classList.add('done');MEM.open=[];MEM.done++;stars++;earnMedal();react(true,t().great);speak(A.lang==='t'?A.txt:B.txt);
    if(MEM.done===6){passes++;save();setTimeout(()=>{const tr=t();app.innerHTML=topbar()+'<h2 class="title">🏆 '+tr.finish+'</h2>'+stageHTML(companion,'')+'<div class="qbox"><p class="qprompt">🃏 '+tr.memory+' ✓</p><div class="btnrow"><button class="btn" onclick="startMemory()">'+tr.again+'</button><button class="btn ghost" onclick="home()">🏠 '+tr.home+'</button></div></div>';react(true,'')},1200)}}
   else{MEM.lock=true;react(false,'');setTimeout(()=>{document.getElementById('mc'+a).classList.remove('open');document.getElementById('mc'+b).classList.remove('open');document.getElementById('mc'+a).textContent='🃏';document.getElementById('mc'+b).textContent='🃏';MEM.open=[];MEM.lock=false},1100)}}}
 let ADV=null;
@@ -225,10 +238,10 @@ function advQ(){const tr=t();if(ADV.step>=10)return advEnd();
  if(mode==='listen')setTimeout(()=>speak(q.item.row[tgtCol()]),450);
  window.scrollTo(0,0)}
 function advAnswer(btn,val){const tr=t();const q=ADV.cur;const ok=val===q.correct;
- document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.textContent===q.correct)b.classList.add('right');else if(b===btn)b.classList.add('wrong')});
+ if(!ok){btn.disabled=true;btn.classList.add('wrong');document.getElementById('fb').textContent=tr.retry;return}
+ document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.textContent===q.correct)b.classList.add('right')});
  const tok=document.getElementById('token');
- if(ok){ADV.step++;stars++;if(tok){tok.classList.add('hop');tok.style.left='calc('+(4+ADV.step*9.4)+'% - 0px)'}document.getElementById('fb').textContent='🎉 '+tr.great;save();setTimeout(advQ,1400)}
- else{document.getElementById('fb').textContent=tr.almost+' '+q.correct;setTimeout(advQ,2300)}}
+ ADV.step++;stars++;earnMedal();if(tok){tok.classList.add('hop');tok.style.left='calc('+(4+ADV.step*9.4)+'% - 0px)'}document.getElementById('fb').textContent='🎉 '+tr.great;save();setTimeout(advQ,1400)}
 function advEnd(){const tr=t();const before=CAST.filter(unlocked).length;passes++;const after=CAST.filter(unlocked);let newChar=null;if(after.length>before)newChar=after[after.length-1];save();const c=charById(companion);
  app.innerHTML=topbar()+'<h2 class="title">🏆 '+tr.finish+'</h2>'+stageHTML(companion,'')
  +'<div class="qbox"><p class="qprompt">'+(ui==='es'?c.es:c.en)+' '+tr.advDone+'</p><p class="sub">⭐ 10 / 10</p><div class="btnrow"><button class="btn" onclick="startAdventure()">'+tr.again+'</button><button class="btn ghost" onclick="home()">🏠 '+tr.home+'</button></div></div>';
