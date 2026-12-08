@@ -156,7 +156,8 @@ function setTarget(i){target=i;save();home()}
 function setCompanion(id){companion=id;save();home()}
 let qOpen=false;
 function segRange(c,name){if(!c||!c.seg)return null;return c.seg[name]||c.seg.idle}
-function setState(name,once){const v=document.getElementById('stageVid');if(!v)return;const c=charById(companion);const r=segRange(c,name);if(!r)return;v.dataset.s0=r[0];v.dataset.s1=r[1];v.dataset.once=once?'1':'';if(v.currentTime<r[0]||v.currentTime>=r[1]-0.05)v.currentTime=r[0]+0.02;v.play().catch(()=>{})}
+let _rt=null;
+function setState(name,once,hold){const v=document.getElementById('stageVid');if(!v)return;const c=charById(companion);const r=segRange(c,name);if(!r)return;v.dataset.s0=r[0];v.dataset.s1=r[1];v.dataset.once=once?'1':'';if(v.currentTime<r[0]||v.currentTime>=r[1]-0.05)v.currentTime=r[0]+0.02;v.play().catch(()=>{});if(_rt){clearTimeout(_rt);_rt=null}if(once)_rt=setTimeout(()=>setState(baseState(),false),hold||4000)}
 function baseState(){const c=charById(companion);return(qOpen&&c&&c.seg&&c.seg.think)?'think':'idle'}
 setInterval(()=>{const v=document.getElementById('stageVid');if(v&&v.dataset.s1!=null&&!v.paused&&v.currentTime>=parseFloat(v.dataset.s1)-0.08){if(v.dataset.once)setState(baseState(),false);else v.currentTime=parseFloat(v.dataset.s0)+0.02}document.querySelectorAll('video.segv').forEach(w=>{if(w.dataset.s1!=null&&!w.paused&&w.currentTime>=parseFloat(w.dataset.s1)-0.08)w.currentTime=parseFloat(w.dataset.s0)+0.02})},90);
 function fireworks(){const st=document.getElementById('stage')||document.querySelector('.scene');if(!st)return;const cols=['#ff5252','#ffd740','#69f0ae','#40c4ff','#e040fb','#ffab40'];for(let b=0;b<3;b++){const cx=25+Math.random()*50,cy=18+Math.random()*32;setTimeout(()=>{const col=cols[Math.floor(Math.random()*cols.length)];const fl=document.createElement('div');fl.style.cssText='position:absolute;z-index:6;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#ffffffcc 0%,'+col+'99 45%,transparent 70%);left:'+cx+'%;top:'+cy+'%';st.appendChild(fl);fl.animate([{transform:'scale(.4)',opacity:1},{transform:'scale(4.4)',opacity:0}],{duration:520,easing:'ease-out'}).onfinish=()=>fl.remove();for(let i=0;i<26;i++){const s=document.createElement('span');s.style.cssText='position:absolute;z-index:6;width:15px;height:15px;border-radius:50%;pointer-events:none;background:'+cols[Math.floor(Math.random()*cols.length)]+';box-shadow:0 0 10px 2px #ffffff88;left:'+cx+'%;top:'+cy+'%';st.appendChild(s);const a=(i/26)*Math.PI*2+Math.random()*0.3,d=90+Math.random()*110;s.animate([{transform:'translate(-50%,-50%)',opacity:1},{transform:'translate(calc(-50% + '+(Math.cos(a)*d).toFixed(1)+'px),calc(-50% + '+(Math.sin(a)*d+36).toFixed(1)+'px))',opacity:0}],{duration:900+Math.random()*450,easing:'cubic-bezier(.1,.8,.3,1)'}).onfinish=()=>s.remove()}},b*200)}}
@@ -168,7 +169,7 @@ function stageOpen(cid){const c=charById(cid);
  return '<div class="stage qstage" id="stage"><div class="bgblur" style="background:'+c.bg+'"></div><div class="stage-img breathe" style="background-image:url(assets/'+cid+'.webp)"></div>'}
 function react(ok,msg){const st=document.getElementById('stage');if(!st)return;const c=charById(companion);
  const m=st.querySelector('.stage-msg');if(m&&msg)m.textContent=msg;
- if(c.video){const v=document.getElementById('stageVid');if(v)v.classList.remove('thinking');setState(ok?'happy':'sad',true)}
+ if(c.video){const v=document.getElementById('stageVid');if(v)v.classList.remove('thinking');setState(ok?'happy':'sad',true,ok?3900:3000)}
  else{st.classList.remove('happy','sad');void st.offsetWidth;st.classList.add(ok?'happy':'sad');setTimeout(()=>st.classList.remove('happy','sad'),1800)}if(ok)fireworks()}
 function think(){const st=document.getElementById('stage');if(!st)return;const c=charById(companion);
  if(c.video){if(c.seg&&c.seg.think)setState('think',false);else{const v=document.getElementById('stageVid');if(v)v.classList.add('thinking')}}
@@ -214,16 +215,17 @@ function nextQ(){const tr=t();if(Q.round>=5)return quizEnd();
  if(Q.mode==='listen')prompt='<button class="speakbtn" onclick="speak(Q.cur.item.row[tgtCol()])">🔊</button><div class="qsub">'+tr.tap+'</div>';
  else if(Q.mode==='words')prompt='<div class="qprompt">'+q.item.row[uiCol()]+'</div><div class="qsub">'+tr.pickWord+'</div>';
  else prompt='<div class="qprompt" style="font-size:74px">'+q.item.emoji+'</div><div class="qsub">'+tr.pickWord+'</div>';
- app.innerHTML=topbar()+'<div class="qscreen">'+stageOpen(companion)
- +'</div><div class="qbox">'+prompt+'<div class="opts">'+q.opts.map(o=>'<button class="opt" onclick="answer(this,\''+o.replace(/'/g,"\\'")+'\')">'+o+'</button>').join('')+'</div><div class="feedback" id="fb"></div><div class="progress">'+tr.round+' '+Q.round+' / 5 · ⭐ '+Q.score+'</div></div></div>';
+ const panel=prompt+'<div class="opts">'+q.opts.map(o=>'<button class="opt" onclick="answer(this,\''+o.replace(/'/g,"\\'")+'\')">'+o+'</button>').join('')+'</div><div class="feedback" id="fb"></div><div class="progress">'+tr.round+' '+Q.round+' / 5 · ⭐ '+Q.score+'</div>';
+ const qb=document.getElementById('qbox');
+ if(qb)qb.innerHTML=panel;
+ else{app.innerHTML=topbar()+'<div class="qscreen">'+stageOpen(companion)+'</div><div class="qbox" id="qbox">'+panel+'</div></div>';window.scrollTo(0,0)}
  if(Q.mode==='listen')setTimeout(()=>speak(q.item.row[tgtCol()]),450);
- think();
- window.scrollTo(0,0)}
+ think()}
 function answer(btn,val){const tr=t();const q=Q.cur;const ok=val===q.correct;
  if(!ok){Q.tried=true;btn.disabled=true;btn.classList.add('wrong');react(false,'');document.getElementById('fb').textContent=tr.retry;return}
  document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.textContent===q.correct)b.classList.add('right')});
  if(!Q.tried)Q.score++;stars++;earnMedal();react(true,tr.great);document.getElementById('fb').textContent='🎉 '+tr.great;
- save();setTimeout(nextQ,1500)}
+ save();setTimeout(nextQ,4100)}
 function quizEnd(){qOpen=false;const tr=t();const passed=true;let newChar=null;
  const before=CAST.filter(unlocked).length;
  if(passed){passes++;const after=CAST.filter(unlocked);if(after.length>before)newChar=after[after.length-1]}
@@ -256,15 +258,18 @@ let ADV=null;
 function startAdventure(){ADV={step:0,cur:null};advQ()}
 function advQ(){const tr=t();if(ADV.step>=10)return advEnd();
  const mode=Math.random()<0.5?'listen':'words';ADV.cur=makeQ(mode);const q=ADV.cur;qOpen=true;const c=charById(companion);
- const tokenMedia=c.video?'<video class="segv" data-s0="0" data-s1="10" autoplay muted loop playsinline poster="assets/'+c.id+'.webp" src="assets/'+c.id+'.mp4"></video>':'<img src="assets/'+c.id+'.webp">';
  let prompt='';
  if(mode==='listen')prompt='<button class="speakbtn" onclick="speak(ADV.cur.item.row[tgtCol()])">🔊</button><div class="qsub">'+tr.tap+'</div>';
  else prompt='<div class="qprompt">'+q.item.row[uiCol()]+'</div><div class="qsub">'+tr.pickWord+'</div>';
+ const panel=prompt+'<div class="opts">'+q.opts.map(o=>'<button class="opt" onclick="advAnswer(this,\''+o.replace(/'/g,"\\'")+'\')">'+o+'</button>').join('')+'</div><div class="feedback" id="fb"></div><div class="progress">⭐ '+ADV.step+' / 10</div>';
+ const dots=Array.from({length:10},(_,i)=>'<span class="dot'+(i<ADV.step?' done':'')+'"></span>').join('');
+ const qb=document.getElementById('aqbox');
+ if(qb){qb.innerHTML=panel;const tk=document.getElementById('track');if(tk)tk.innerHTML=dots;const tok=document.getElementById('token');if(tok)tok.style.left='calc('+(4+ADV.step*9.4)+'% - 0px)'}
+ else{const tokenMedia=c.video?'<video class="segv" data-s0="0" data-s1="10" autoplay muted loop playsinline poster="assets/'+c.id+'.webp" src="assets/'+c.id+'.mp4"></video>':'<img src="assets/'+c.id+'.webp">';
  app.innerHTML=topbar()+'<h2 class="title">🗺️ '+tr.adv+'</h2>'
- +'<div class="scene full" style="background-image:url(assets/'+c.id+'.webp)"><div class="token" id="token" style="left:calc('+(4+ADV.step*9.4)+'% - 0px)">'+tokenMedia+'</div><div class="track">'+Array.from({length:10},(_,i)=>'<span class="dot'+(i<ADV.step?' done':'')+'"></span>').join('')+'</div>'
- +'<div class="dock"><div class="qbox">'+prompt+'<div class="opts">'+q.opts.map(o=>'<button class="opt" onclick="advAnswer(this,\''+o.replace(/'/g,"\\'")+'\')">'+o+'</button>').join('')+'</div><div class="feedback" id="fb"></div><div class="progress">⭐ '+ADV.step+' / 10</div></div></div></div>';
- if(mode==='listen')setTimeout(()=>speak(q.item.row[tgtCol()]),450);
- window.scrollTo(0,0)}
+ +'<div class="scene full" style="background-image:url(assets/'+c.id+'.webp)"><div class="token" id="token" style="left:calc('+(4+ADV.step*9.4)+'% - 0px)">'+tokenMedia+'</div><div class="track" id="track">'+dots+'</div>'
+ +'<div class="dock"><div class="qbox" id="aqbox">'+panel+'</div></div></div>';window.scrollTo(0,0)}
+ if(mode==='listen')setTimeout(()=>speak(q.item.row[tgtCol()]),450)}
 function advAnswer(btn,val){const tr=t();const q=ADV.cur;const ok=val===q.correct;
  if(!ok){btn.disabled=true;btn.classList.add('wrong');document.getElementById('fb').textContent=tr.retry;return}
  document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.textContent===q.correct)b.classList.add('right')});
