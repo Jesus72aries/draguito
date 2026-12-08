@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Draguito</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:'Baloo 2','Comic Sans MS',system-ui,sans-serif;background:linear-gradient(#7ec8f7 0%,#bde7ff 45%,#8fd07a 100%);min-height:100vh;color:#17324a}
+#app{max-width:560px;margin:0 auto;padding:10px 12px 34px}
+button{font-family:inherit;cursor:pointer;border:none}
+.hero{position:relative;border-radius:26px;overflow:hidden;box-shadow:0 14px 30px #17324a38;background:#0c2436}
+.hero video,.hero img{display:block;width:100%;height:64vh;min-height:380px;object-fit:cover;object-position:50% 30%}
+.hero .shade{position:absolute;inset:auto 0 0 0;padding:38px 16px 14px;background:linear-gradient(transparent,#0c2436d9)}
+.hero h1{margin:0;color:#fff;font-size:44px;letter-spacing:3px;text-shadow:0 3px 0 #0c243680}
+.hero .greet{display:inline-block;background:#fffffff2;color:#17324a;border-radius:999px;padding:6px 16px;font-weight:700;font-size:17px;margin-top:4px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 10px}
+.topbar .brand{font-weight:900;font-size:22px;letter-spacing:2px;color:#0c4a73;text-shadow:0 2px 0 #ffffff90}
+.pill{background:#ffffffe0;border-radius:999px;padding:5px 13px;font-weight:700;font-size:14px;box-shadow:0 3px 8px #17324a22}
+.langrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0 4px}
+.langchip{background:#fff;border-radius:999px;padding:8px 14px;font-weight:800;font-size:15px;box-shadow:0 3px 8px #17324a26;color:#17324a}
+.langchip.on{background:#ffb703;color:#17324a;outline:3px solid #fb8500}
+.bigbtn{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border-radius:22px;padding:16px 18px;margin:10px 0;font-size:21px;font-weight:900;color:#17324a;box-shadow:0 8px 18px #17324a2b;text-align:left}
+.bigbtn small{display:block;font-size:14px;font-weight:600;color:#5b7a90}
+.bigbtn .ic{font-size:32px}
+.bigbtn.go{background:linear-gradient(135deg,#06d6a0,#04a97c);color:#fff}
+.bigbtn.go small{color:#d8fff3}
+.bigbtn.adv{background:linear-gradient(135deg,#ffd166,#fb8500);color:#4a2c00}
+.bigbtn.adv small{color:#6b4a12}
+.companion{display:flex;align-items:center;gap:12px;background:#ffffffd9;border-radius:20px;padding:10px 14px;margin:12px 0;box-shadow:0 6px 14px #17324a22}
+.companion img{width:58px;height:58px;border-radius:50%;object-fit:cover;object-position:50% 25%;border:3px solid #ffb703}
+.companion b{font-size:18px}
+.companion button{margin-left:auto;background:#ffb703;border-radius:999px;padding:8px 14px;font-weight:800}
+.stage{position:relative;border-radius:24px;overflow:hidden;background:#0c2436;box-shadow:0 12px 26px #17324a30}
+.stage video,.stage .stage-img{display:block;width:100%;height:340px;object-fit:cover;object-position:50% 28%}
+.stage .stage-img{background-size:cover;background-position:50% 28%}
+.breathe{animation:breathe 3.8s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.stage.happy .stage-img{animation:happyB .55s ease 3}
+@keyframes happyB{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-16px) scale(1.03)}}
+.stage.sad .stage-img{animation:none;transform:scale(.97) translateY(4px);filter:saturate(.7) brightness(.94)}
+.stage-msg{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;background:#fffffff0;border-radius:999px;padding:5px 16px;font-weight:800;font-size:16px;white-space:nowrap;box-shadow:0 4px 10px #0003}
+.qbox{background:#ffffffee;border-radius:22px;padding:16px;margin-top:12px;box-shadow:0 8px 18px #17324a22}
+.qprompt{font-size:24px;font-weight:900;text-align:center;margin:2px 0 6px}
+.qsub{text-align:center;color:#5b7a90;font-weight:700;margin-bottom:8px}
+.speakbtn{display:block;margin:6px auto;background:#118ab2;color:#fff;font-size:30px;border-radius:50%;width:74px;height:74px;box-shadow:0 8px 16px #118ab255}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.opt{background:#eaf6ff;border:3px solid #bde0f5;border-radius:16px;padding:14px 8px;font-size:19px;font-weight:800;color:#17324a}
+.opt.right{background:#c8f7dc;border-color:#06d6a0}
+.opt.wrong{background:#ffd9d9;border-color:#ef476f}
+.feedback{text-align:center;font-size:20px;font-weight:900;min-height:28px;margin-top:10px}
+.progress{text-align:center;font-weight:800;color:#0c4a73;margin-top:8px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.card{height:86px;border-radius:16px;background:linear-gradient(135deg,#118ab2,#06d6a0);color:#fff;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;box-shadow:0 6px 12px #17324a2b}
+.card.open{background:#fff;color:#17324a;border:3px solid #bde0f5}
+.card.done{background:#c8f7dc;color:#0a6b4f;border:3px solid #06d6a0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.charcard{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 8px 16px #17324a26;text-align:left;padding:0}
+.charcard img{width:100%;height:170px;object-fit:cover;object-position:50% 22%;display:block}
+.charcard .nm{padding:8px 12px;font-weight:900;font-size:17px}
+.charcard .st{padding:0 12px 10px;font-size:13px;font-weight:700;color:#5b7a90}
+.charcard.locked img{filter:grayscale(.85) brightness(.75)}
+.scene{position:relative;border-radius:24px;overflow:hidden;height:300px;background-size:cover;background-position:50% 35%;box-shadow:0 12px 26px #17324a30}
+.scene .track{position:absolute;left:5%;right:5%;bottom:52px;display:flex;justify-content:space-between}
+.scene .dot{width:16px;height:16px;border-radius:50%;background:#ffffffb0;border:2px solid #0c4a73}
+.scene .dot.done{background:#ffb703}
+.token{position:absolute;bottom:74px;width:104px;height:104px;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 10px 20px #0005;transition:left 0.9s cubic-bezier(.34,1.4,.44,1);background:#0c2436}
+.token video,.token img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.token.hop{animation:hop .9s ease}
+@keyframes hop{40%{transform:translateY(-34px)}}
+.overlay{position:fixed;inset:0;background:#0c2436b8;display:flex;align-items:center;justify-content:center;z-index:50;padding:18px}
+.sheet{background:#fff;border-radius:26px;padding:20px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 40px #0006}
+.sheet img{width:100%;max-height:300px;object-fit:cover;object-position:50% 25%;border-radius:18px}
+.sheet h2{margin:10px 0 4px}
+.btnrow{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.btn{background:#118ab2;color:#fff;border-radius:999px;padding:12px 22px;font-size:17px;font-weight:900}
+.btn.alt{background:#ffb703;color:#17324a}
+.btn.ghost{background:#eaf6ff;color:#17324a}
+h2.title{text-align:center;font-size:28px;margin:8px 0 2px;color:#0c4a73}
+.sub{text-align:center;color:#39657f;font-weight:700}
+.stars{font-size:40px;text-align:center}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const ROWS=[["eat", "comer", "manger", "mangiare", "essen", "comer"], ["drink", "beber", "boire", "bere", "trinken", "beber"], ["speak", "hablar", "parler", "parlare", "sprechen", "falar"], ["learn", "aprender", "apprendre", "imparare", "lernen", "aprender"], ["work", "trabajar", "travailler", "lavorare", "arbeiten", "trabalhar"], ["sleep", "dormir", "dormir", "dormire", "schlafen", "dormir"], ["read", "leer", "lire", "leggere", "lesen", "ler"], ["write", "escribir", "écrire", "scrivere", "schreiben", "escrever"], ["go", "ir", "aller", "andare", "gehen", "ir"], ["come", "venir", "venir", "venire", "kommen", "vir"], ["I eat", "Yo como", "Je mange", "Io mangio", "Ich esse", "Eu como"], ["I ate", "Yo comí", "J’ai mangé", "Ho mangiato", "Ich habe gegessen", "Eu comi"], ["I will eat", "Yo comeré", "Je mangerai", "Mangerò", "Ich werde essen", "Eu comerei"], ["I am learning", "Estoy aprendiendo", "J’apprends", "Sto imparando", "Ich lerne gerade", "Estou aprendendo"], ["We speak English", "Hablamos inglés", "Nous parlons anglais", "Parliamo inglese", "Wir sprechen Englisch", "Falamos inglês"], ["Can you help me?", "¿Puedes ayudarme?", "Peux-tu m’aider ?", "Puoi aiutarmi?", "Kannst du mir helfen?", "Você pode me ajudar?"], ["I live here", "Vivo aquí", "J’habite ici", "Abito qui", "Ich wohne hier", "Moro aqui"], ["See you tomorrow", "Hasta mañana", "À demain", "A domani", "Bis morgen", "Até amanhã"], ["Good morning", "Buenos días", "Bonjour", "Buongiorno", "Guten Morgen", "Bom dia"], ["Where do you live?", "¿Dónde vives?", "Où habites-tu ?", "Dove abiti?", "Wo wohnst du?", "Onde você mora?"], ["red", "rojo", "rouge", "rosso", "rot", "vermelho"], ["blue", "azul", "bleu", "blu", "blau", "azul"], ["family", "familia", "famille", "famiglia", "Familie", "família"], ["friend", "amigo", "ami", "amico", "Freund", "amigo"], ["school", "escuela", "école", "scuola", "Schule", "escola"], ["city", "ciudad", "ville", "città", "Stadt", "cidade"], ["happy", "feliz", "heureux", "felice", "glücklich", "feliz"], ["small", "pequeño", "petit", "piccolo", "klein", "pequeno"]];
+const NOUNS=[["🍎", "apple", "manzana", "pomme", "mela", "Apfel", "maçã"], ["🐶", "dog", "perro", "chien", "cane", "Hund", "cachorro"], ["🐱", "cat", "gato", "chat", "gatto", "Katze", "gato"], ["🐦", "bird", "pájaro", "oiseau", "uccello", "Vogel", "pássaro"], ["🐟", "fish", "pez", "poisson", "pesce", "Fisch", "peixe"], ["🏠", "house", "casa", "maison", "casa", "Haus", "casa"], ["🚗", "car", "carro", "voiture", "auto", "Auto", "carro"], ["🌞", "sun", "sol", "soleil", "sole", "Sonne", "sol"], ["🌙", "moon", "luna", "lune", "luna", "Mond", "lua"], ["⭐", "star", "estrella", "étoile", "stella", "Stern", "estrela"], ["💧", "water", "agua", "eau", "acqua", "Wasser", "água"], ["🍞", "bread", "pan", "pain", "pane", "Brot", "pão"], ["📚", "book", "libro", "livre", "libro", "Buch", "livro"], ["🌳", "tree", "árbol", "arbre", "albero", "Baum", "árvore"], ["🌸", "flower", "flor", "fleur", "fiore", "Blume", "flor"], ["🐴", "horse", "caballo", "cheval", "cavallo", "Pferd", "cavalo"], ["🐷", "pig", "cerdo", "cochon", "maiale", "Schwein", "porco"], ["🐸", "frog", "rana", "grenouille", "rana", "Frosch", "rã"], ["🦁", "lion", "león", "lion", "leone", "Löwe", "leão"], ["🐘", "elephant", "elefante", "éléphant", "elefante", "Elefant", "elefante"], ["🍌", "banana", "plátano", "banane", "banana", "Banane", "banana"]];
+const LANGS=[
+ {f:'🇺🇸',n:'English',c:'en-US'},
+ {f:'🇲🇽',n:'Español',c:'es-MX'},
+ {f:'🇫🇷',n:'Français',c:'fr-FR'},
+ {f:'🇮🇹',n:'Italiano',c:'it-IT'},
+ {f:'🇩🇪',n:'Deutsch',c:'de-DE'},
+ {f:'🇧🇷',n:'Português',c:'pt-BR'}
+];
+const CAST=[
+ {id:'draguito',en:'Draguito',es:'Draguito',e:'🐉',video:true,need:0},
+ {id:'fox',en:'Baby Fox',es:'Zorrito',e:'🦊',video:true,need:0},
+ {id:'panda',en:'Baby Panda',es:'Panda',e:'🐼',video:true,need:1},
+ {id:'lion',en:'Baby Lion',es:'Leoncito',e:'🦁',video:false,need:2},
+ {id:'elephant',en:'Baby Elephant',es:'Elefantito',e:'🐘',video:false,need:3},
+ {id:'monkey',en:'Baby Monkey',es:'Monito',e:'🐵',video:false,need:5},
+ {id:'parrot',en:'Baby Parrot',es:'Lorito',e:'🦜',video:false,need:7},
+ {id:'bunny',en:'Baby Bunny',es:'Conejito',e:'🐰',video:false,need:9},
+ {id:'owl',en:'Baby Owl',es:'Buhito',e:'🦉',video:false,need:11}
+];
+const S={
+ en:{greet:"Hi! I'm Draguito 🐉",learn:'I want to learn',play:'Play',playSub:'Games with your friends',adv:'Adventure',advSub:'10 questions · a trip with your companion',chars:'My Characters',charsSub:'See and choose your companion',change:'Change',withYou:'plays with you',listen:'Listen & Pick',listenSub:'Hear the word, pick the meaning',words:'Pick the Word',wordsSub:'See the meaning, pick the word',picture:'Picture Words',pictureSub:'See the picture, pick the word',memory:'Memory Pairs',memorySub:'Match the word pairs',tap:'Tap to listen',pickWord:'Pick the right word',pickMeaning:'Pick the right meaning',great:'Great job!',almost:'Almost… it was',score:'You got',of:'of',again:'Play again',menu:'Menu',home:'Home',passed:'Quizzes passed',locked:'Locked',needPass:'Pass {n} quizzes to unlock',yourFriend:'Your companion',choose:'Choose your companion',finish:'You did it!',advDone:'made it all the way across!',newChar:'New character unlocked!',seeIt:'See it!',keep:'Keep playing',round:'Question',stars:'stars'},
+ es:{greet:'¡Hola! Soy Draguito 🐉',learn:'Quiero aprender',play:'Jugar',playSub:'Juegos con tus amigos',adv:'Aventura',advSub:'10 preguntas · un viaje con tu compañero',chars:'Mis Personajes',charsSub:'Mira y elige a tu compañero',change:'Cambiar',withYou:'juega contigo',listen:'Escucha y Elige',listenSub:'Escucha la palabra y elige su significado',words:'Elige la Palabra',wordsSub:'Mira el significado y elige la palabra',picture:'Palabras con Dibujo',pictureSub:'Mira el dibujo y elige la palabra',memory:'Pares de Memoria',memorySub:'Encuentra las parejas de palabras',tap:'Toca para escuchar',pickWord:'Elige la palabra correcta',pickMeaning:'Elige el significado correcto',great:'¡Muy bien!',almost:'Casi… era',score:'Acertaste',of:'de',again:'Jugar otra vez',menu:'Menú',home:'Inicio',passed:'Quizzes pasados',locked:'Bloqueado',needPass:'Pasa {n} quizzes para desbloquear',yourFriend:'Tu compañero',choose:'Elige a tu compañero',finish:'¡Lo lograste!',advDone:'¡llegó hasta el final!',newChar:'¡Nuevo personaje desbloqueado!',seeIt:'¡Verlo!',keep:'Seguir jugando',round:'Pregunta',stars:'estrellas'}
+};
+let store=JSON.parse(localStorage.getItem('draguito-v1')||'{}');
+let ui=store.ui||'es', target=(store.target!=null?store.target:0), passes=store.passes||0, stars=store.stars||0, companion=store.companion||'draguito';
+function save(){store={ui,target,passes,stars,companion};localStorage.setItem('draguito-v1',JSON.stringify(store))}
+function t(){return S[ui]}
+function uiCol(){return ui==='es'?1:0}
+function tgtCol(){let u=uiCol();return target===u?(u===0?1:0):target}
+function charById(id){return CAST.find(c=>c.id===id)}
+function unlocked(c){return passes>=c.need}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function speak(txt){try{const u=new SpeechSynthesisUtterance(txt);u.lang=LANGS[tgtCol()].c;u.rate=0.92;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const app=document.getElementById('app');
+function topbar(){return '<div class="topbar"><span class="brand">DRAGUITO</span><span><span class="pill">⭐ '+stars+'</span> <button class="pill" onclick="toggleUI()">'+(ui==='es'?'EN':'ES')+'</button></span></div>'}
+function toggleUI(){ui=ui==='es'?'en':'es';save();home()}
+function setTarget(i){target=i;save();home()}
+function setCompanion(id){companion=id;save();home()}
+function stageHTML(cid,msg){const c=charById(cid);
+ if(c.video)return '<div class="stage" id="stage"><video id="stageVid" autoplay muted loop playsinline src="assets/'+cid+'-idle.mp4"></video><span class="stage-msg">'+(msg||'')+'</span></div>';
+ return '<div class="stage" id="stage"><div class="stage-img breathe" style="background-image:url(assets/'+cid+'.webp)"></div><span class="stage-msg">'+(msg||'')+'</span></div>'}
+function react(ok,msg){const st=document.getElementById('stage');if(!st)return;const c=charById(companion);
+ const m=st.querySelector('.stage-msg');if(m&&msg)m.textContent=msg;
+ if(c.video){const v=document.getElementById('stageVid');if(v){v.loop=false;v.src='assets/'+c.id+(ok?'-happy.mp4':'-sad.mp4');v.play().catch(()=>{});v.onended=()=>{v.loop=true;v.src='assets/'+c.id+'-idle.mp4';v.play().catch(()=>{})}}}
+ else{st.classList.remove('happy','sad');void st.offsetWidth;st.classList.add(ok?'happy':'sad');setTimeout(()=>st.classList.remove('happy','sad'),1800)}}
+function home(){const c=charById(companion);const tr=t();
+ app.innerHTML=topbar()
+ +'<div class="hero"><video autoplay muted loop playsinline src="assets/draguito-idle.mp4"></video><div class="shade"><h1>DRAGUITO</h1><br><span class="greet">'+tr.greet+'</span></div></div>'
+ +'<div class="sub" style="margin-top:12px">'+tr.learn+'</div><div class="langrow">'+LANGS.map((L,i)=>'<button class="langchip'+(i===target?' on':'')+'" onclick="setTarget('+i+')">'+L.f+' '+L.n+'</button>').join('')+'</div>'
+ +'<div class="companion"><img src="assets/'+c.id+'.webp"><div><b>'+(ui==='es'?c.es:c.en)+' '+c.e+'</b><br><small>'+tr.withYou+'</small></div><button onclick="collection(true)">'+tr.change+'</button></div>'
+ +'<button class="bigbtn go" onclick="gamesMenu()"><span class="ic">🎮</span><span>'+tr.play+'<small>'+tr.playSub+'</small></span></button>'
+ +'<button class="bigbtn adv" onclick="startAdventure()"><span class="ic">🗺️</span><span>'+tr.adv+'<small>'+tr.advSub+'</small></span></button>'
+ +'<button class="bigbtn" onclick="collection(false)"><span class="ic">🐾</span><span>'+tr.chars+'<small>'+tr.charsSub+' · '+tr.passed+': '+passes+'</small></span></button>';
+ window.scrollTo(0,0)}
+function gamesMenu(){const tr=t();
+ app.innerHTML=topbar()+'<h2 class="title">🎮 '+tr.play+'</h2>'+stageHTML(companion,tr.choose)
+ +'<button class="bigbtn" onclick="startQuiz(\'listen\')"><span class="ic">👂</span><span>'+tr.listen+'<small>'+tr.listenSub+'</small></span></button>'
+ +'<button class="bigbtn" onclick="startQuiz(\'words\')"><span class="ic">🔤</span><span>'+tr.words+'<small>'+tr.wordsSub+'</small></span></button>'
+ +'<button class="bigbtn" onclick="startQuiz(\'picture\')"><span class="ic">🖼️</span><span>'+tr.picture+'<small>'+tr.pictureSub+'</small></span></button>'
+ +'<button class="bigbtn" onclick="startMemory()"><span class="ic">🃏</span><span>'+tr.memory+'<small>'+tr.memorySub+'</small></span></button>'
+ +'<div class="btnrow"><button class="btn ghost" onclick="home()">🏠 '+tr.home+'</button></div>';
+ window.scrollTo(0,0)}
+function collection(pick){const tr=t();
+ app.innerHTML=topbar()+'<h2 class="title">🐾 '+tr.chars+'</h2><p class="sub">'+tr.passed+': '+passes+'</p><div class="grid">'
+ +CAST.map(c=>{const u=unlocked(c);return '<button class="charcard'+(u?'':' locked')+'" onclick="charTap(\''+c.id+'\','+(pick?'true':'false')+')"><img src="assets/'+c.id+'.webp"><div class="nm">'+(ui==='es'?c.es:c.en)+' '+c.e+'</div><div class="st">'+(u?(companion===c.id?'⭐ '+tr.yourFriend:tr.choose):'🔒 '+tr.needPass.replace('{n}',c.need))+'</div></button>'}).join('')
+ +'</div><div class="btnrow"><button class="btn ghost" onclick="home()">🏠 '+tr.home+'</button></div>';
+ window.scrollTo(0,0)}
+function charTap(id,pick){const c=charById(id);const tr=t();
+ if(unlocked(c)){companion=id;save();home();return}
+ app.innerHTML='<div class="overlay"><div class="sheet"><img src="assets/'+c.id+'.webp"><h2>'+(ui==='es'?c.es:c.en)+' '+c.e+'</h2><p>🔒 '+tr.needPass.replace('{n}',c.need)+'</p><div class="btnrow"><button class="btn" onclick="collection('+pick+')">'+tr.keep+'</button></div></div></div>'+app.innerHTML}
+let Q=null;
+function poolItems(){const a=ROWS.map(r=>({row:r,emoji:null}));const b=NOUNS.map(n=>({row:n.slice(1),emoji:n[0]}));return a.concat(b)}
+function makeQ(mode){const tc=tgtCol(),uc=uiCol();let item;
+ if(mode==='picture'){const ns=NOUNS.map(n=>({row:n.slice(1),emoji:n[0]}));item=ns[Math.floor(Math.random()*ns.length)]}
+ else{const p=poolItems();item=p[Math.floor(Math.random()*p.length)]}
+ const correct=item.row[mode==='words'||mode==='picture'?tc:uc];
+ let opts=[correct];const all=poolItems();
+ while(opts.length<4){const r=all[Math.floor(Math.random()*all.length)];const v=r.row[mode==='words'||mode==='picture'?tc:uc];if(!opts.includes(v))opts.push(v)}
+ return {item,correct,opts:shuffle(opts),mode}}
+function startQuiz(mode){Q={mode,round:0,score:0,cur:null};nextQ()}
+function nextQ(){const tr=t();if(Q.round>=5)return quizEnd();
+ Q.cur=makeQ(Q.mode);Q.round++;
+ const q=Q.cur;let prompt='';
+ if(Q.mode==='listen')prompt='<button class="speakbtn" onclick="speak(Q.cur.item.row[tgtCol()])">🔊</button><div class="qsub">'+tr.tap+'</div>';
+ else if(Q.mode==='words')prompt='<div class="qprompt">'+q.item.row[uiCol()]+'</div><div class="qsub">'+tr.pickWord+'</div>';
+ else prompt='<div class="qprompt" style="font-size:74px">'+q.item.emoji+'</div><div class="qsub">'+tr.pickWord+'</div>';
+ app.innerHTML=topbar()+stageHTML(companion,'')
+ +'<div class="qbox">'+prompt+'<div class="opts">'+q.opts.map(o=>'<button class="opt" onclick="answer(this,\''+o.replace(/'/g,"\\'")+'\')">'+o+'</button>').join('')+'</div><div class="feedback" id="fb"></div><div class="progress">'+tr.round+' '+Q.round+' / 5 · ⭐ '+Q.score+'</div></div>';
+ if(Q.mode==='listen')setTimeout(()=>speak(q.item.row[tgtCol()]),450);
+ window.scrollTo(0,0)}
+function answer(btn,val){const tr=t();const q=Q.cur;const ok=val===q.correct;
+ document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.textContent===q.correct)b.classList.add('right');else if(b===btn)b.classList.add('wrong')});
+ if(ok){Q.score++;stars++;react(true,tr.great);document.getElementById('fb').textContent='🎉 '+tr.great}
+ else{react(false,'');document.getElementById('fb').textContent=tr.almost+' '+q.correct}
+ save();setTimeout(nextQ,ok?1500:2300)}
+function quizEnd(){const tr=t();const passed=Q.score>=3;let newChar=null;
+ const before=CAST.filter(unlocked).length;
+ if(passed){passes++;const after=CAST.filter(unlocked);if(after.length>before)newChar=after[after.length-1]}
+ save();const c=charById(companion);
+ app.innerHTML=topbar()+'<h2 class="title">🏆 '+tr.finish+'</h2>'+stageHTML(companion,'')
+ +'<div class="qbox"><div class="stars">'+'⭐'.repeat(Math.max(1,Math.round(Q.score/5*3)))+'</div><p class="qprompt">'+tr.score+' '+Q.score+' '+tr.of+' 5</p><div class="btnrow"><button class="btn" onclick="startQuiz(Q.mode)">'+tr.again+'</button><button class="btn ghost" onclick="gamesMenu()">'+tr.menu+'</button><button class="btn ghost" onclick="home()">🏠 '+tr.home+'</button></div></div>';
+ react(true,'');
+ if(newChar)setTimeout(()=>unlockOverlay(newChar),900);
+ window.scrollTo(0,0)}
+function unlockOverlay(c){const tr=t();
+ const ov=document.createElement('div');ov.className='overlay';
+ ov.innerHTML='<div class="sheet"><img src="assets/'+c.id+'.webp"><h2>🎉 '+tr.newChar+'</h2><p style="font-size:20px;font-weight:900">'+(ui==='es'?c.es:c.en)+' '+c.e+'</p><div class="btnrow"><button class="btn" onclick="this.closest(\'.overlay\').remove();collection(false)">'+tr.seeIt+'</button><button class="btn ghost" onclick="this.closest(\'.overlay\').remove()">'+tr.keep+'</button></div></div>';
+ document.body.appendChild(ov)}
+let MEM=null;
+function startMemory(){const tr=t();const tc=tgtCol(),uc=uiCol();
+ const items=shuffle(poolItems()).slice(0,6);
+ let cards=[];items.forEach((it,i)=>{cards.push({k:i,txt:it.row[tc],lang:'t'});cards.push({k:i,txt:it.row[uc],lang:'u'})});
+ MEM={cards:shuffle(cards),open:[],done:0,lock:false};
+ app.innerHTML=topbar()+'<h2 class="title">🃏 '+tr.memory+'</h2>'+stageHTML(companion,'')
+ +'<div class="cards">'+MEM.cards.map((cd,i)=>'<button class="card" id="mc'+i+'" onclick="flipCard('+i+')">🃏</button>').join('')+'</div><div class="feedback" id="fb"></div><div class="btnrow"><button class="btn ghost" onclick="gamesMenu()">'+tr.menu+'</button></div>';
+ window.scrollTo(0,0)}
+function flipCard(i){if(MEM.lock)return;const cd=MEM.cards[i];const el=document.getElementById('mc'+i);
+ if(el.classList.contains('open')||el.classList.contains('done'))return;
+ el.classList.add('open');el.textContent=cd.txt;MEM.open.push(i);
+ if(MEM.open.length===2){const[a,b]=MEM.open;const A=MEM.cards[a],B=MEM.cards[b];
+  if(A.k===B.k&&A.lang!==B.lang){document.getElementById('mc'+a).classList.add('done');document.getElementById('mc'+b).classList.add('done');MEM.open=[];MEM.done++;stars++;save();react(true,t().great);speak(A.lang==='t'?A.txt:B.txt);
+   if(MEM.done===6){passes++;save();setTimeout(()=>{const tr=t();app.innerHTML=topbar()+'<h2 class="title">🏆 '+tr.finish+'</h2>'+stageHTML(companion,'')+'<div class="qbox"><p class="qprompt">🃏 '+tr.memory+' ✓</p><div class="btnrow"><button class="btn" onclick="startMemory()">'+tr.again+'</button><button class="btn ghost" onclick="home()">🏠 '+tr.home+'</button></div></div>';react(true,'')},1200)}}
+  else{MEM.lock=true;react(false,'');setTimeout(()=>{document.getElementById('mc'+a).classList.remove('open');document.getElementById('mc'+b).classList.remove('open');document.getElementById('mc'+a).textContent='🃏';document.getElementById('mc'+b).textContent='🃏';MEM.open=[];MEM.lock=false},1100)}}}
+let ADV=null;
+function startAdventure(){ADV={step:0,cur:null};advQ()}
+function advQ(){const tr=t();if(ADV.step>=10)return advEnd();
+ const mode=Math.random()<0.5?'listen':'words';ADV.cur=makeQ(mode);const q=ADV.cur;const c=charById(companion);
+ const tokenMedia=c.video?'<video autoplay muted loop playsinline src="assets/'+c.id+'-idle.mp4"></video>':'<img src="assets/'+c.id+'.webp">';
+ let prompt='';
+ if(mode==='listen')prompt='<button class="speakbtn" onclick="speak(ADV.cur.item.row[tgtCol()])">🔊</button><div class="qsub">'+tr.tap+'</div>';
+ else prompt='<div class="qprompt">'+q.item.row[uiCol()]+'</div><div class="qsub">'+tr.pickWord+'</div>';
+ app.innerHTML=topbar()+'<h2 class="title">🗺️ '+tr.adv+'</h2>'
+ +'<div class="scene" style="background-image:url(assets/'+c.id+'.webp)"><div class="token" id="token" style="left:calc('+(4+ADV.step*9.4)+'% - 0px)">'+tokenMedia+'</div><div class="track">'+Array.from({length:10},(_,i)=>'<span class="dot'+(i<ADV.step?' done':'')+'"></span>').join('')+'</div></div>'
+ +'<div class="qbox">'+prompt+'<div class="opts">'+q.opts.map(o=>'<button class="opt" onclick="advAnswer(this,\''+o.replace(/'/g,"\\'")+'\')">'+o+'</button>').join('')+'</div><div class="feedback" id="fb"></div><div class="progress">⭐ '+ADV.step+' / 10</div></div>';
+ if(mode==='listen')setTimeout(()=>speak(q.item.row[tgtCol()]),450);
+ window.scrollTo(0,0)}
+function advAnswer(btn,val){const tr=t();const q=ADV.cur;const ok=val===q.correct;
+ document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.textContent===q.correct)b.classList.add('right');else if(b===btn)b.classList.add('wrong')});
+ const tok=document.getElementById('token');
+ if(ok){ADV.step++;stars++;if(tok){tok.classList.add('hop');tok.style.left='calc('+(4+ADV.step*9.4)+'% - 0px)'}document.getElementById('fb').textContent='🎉 '+tr.great;save();setTimeout(advQ,1400)}
+ else{document.getElementById('fb').textContent=tr.almost+' '+q.correct;setTimeout(advQ,2300)}}
+function advEnd(){const tr=t();const before=CAST.filter(unlocked).length;passes++;const after=CAST.filter(unlocked);let newChar=null;if(after.length>before)newChar=after[after.length-1];save();const c=charById(companion);
+ app.innerHTML=topbar()+'<h2 class="title">🏆 '+tr.finish+'</h2>'+stageHTML(companion,'')
+ +'<div class="qbox"><p class="qprompt">'+(ui==='es'?c.es:c.en)+' '+tr.advDone+'</p><p class="sub">⭐ 10 / 10</p><div class="btnrow"><button class="btn" onclick="startAdventure()">'+tr.again+'</button><button class="btn ghost" onclick="home()">🏠 '+tr.home+'</button></div></div>';
+ react(true,'');if(newChar)setTimeout(()=>unlockOverlay(newChar),900);
+ window.scrollTo(0,0)}
+home();
+</script>
+</body>
+</html>
