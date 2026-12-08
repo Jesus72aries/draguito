@@ -122,9 +122,9 @@ const LANGS=[
  {f:'🇧🇷',n:'Português',c:'pt-BR'}
 ];
 const CAST=[
- {id:'draguito',bg:'radial-gradient(120% 95% at 50% 28%,#3f9e6b 0%,#1d6a44 52%,#0c2436 100%)',hab:{en:'Magical forest',es:'Bosque mágico'},en:'Draguito',es:'Draguito',e:'🐉',video:true,think:true,fit:'cover',need:0},
- {id:'fox',bg:'radial-gradient(120% 95% at 50% 28%,#e8a04c 0%,#9c6b30 52%,#3a2410 100%)',hab:{en:'Flower forest',es:'Bosque de flores'},en:'Baby Fox',es:'Zorrito',e:'🦊',video:true,need:0},
- {id:'panda',bg:'radial-gradient(120% 95% at 50% 28%,#7cc24a 0%,#3e7d2c 52%,#12290f 100%)',hab:{en:'Bamboo forest',es:'Bosque de bambú'},en:'Baby Panda',es:'Panda',e:'🐼',video:true,need:1},
+ {id:'draguito',bg:'radial-gradient(120% 95% at 50% 28%,#3f9e6b 0%,#1d6a44 52%,#0c2436 100%)',hab:{en:'Magical forest',es:'Bosque mágico'},en:'Draguito',es:'Draguito',e:'🐉',video:true,think:true,fit:'cover',seg:{idle:[0,10],think:[10,20],happy:[20,30],sad:[30,40]},need:0},
+ {id:'fox',bg:'radial-gradient(120% 95% at 50% 28%,#e8a04c 0%,#9c6b30 52%,#3a2410 100%)',hab:{en:'Flower forest',es:'Bosque de flores'},en:'Baby Fox',es:'Zorrito',e:'🦊',video:true,seg:{idle:[0,10],happy:[10,20],sad:[20,30]},need:0},
+ {id:'panda',bg:'radial-gradient(120% 95% at 50% 28%,#7cc24a 0%,#3e7d2c 52%,#12290f 100%)',hab:{en:'Bamboo forest',es:'Bosque de bambú'},en:'Baby Panda',es:'Panda',e:'🐼',video:true,seg:{idle:[0,10],happy:[10,20],sad:[20,30]},need:1},
  {id:'lion',bg:'radial-gradient(120% 95% at 50% 28%,#f2c14e 0%,#c07f2e 52%,#4a2c00 100%)',hab:{en:'Sunny savanna',es:'Sabana soleada'},en:'Baby Lion',es:'Leoncito',e:'🦁',video:false,need:2},
  {id:'elephant',bg:'radial-gradient(120% 95% at 50% 28%,#e0b45c 0%,#a87c3a 52%,#3d2c10 100%)',hab:{en:'Golden savanna',es:'Sabana dorada'},en:'Baby Elephant',es:'Elefantito',e:'🐘',video:false,need:3},
  {id:'monkey',bg:'radial-gradient(120% 95% at 50% 28%,#2f9e5f 0%,#14663a 52%,#082b18 100%)',hab:{en:'Jungle',es:'Selva'},en:'Baby Monkey',es:'Monito',e:'🐵',video:false,need:5},
@@ -141,7 +141,7 @@ let ui=store.ui||'es', target=(store.target!=null?store.target:0), passes=store.
 let medals=store.medals||{};
 function save(){store={ui,target,passes,stars,companion,medals};localStorage.setItem('draguito-v1',JSON.stringify(store))}
 function totalMedals(){return Object.values(medals).reduce((a,b)=>a+b,0)}
-function earnMedal(){medals[companion]=(medals[companion]||0)+1;save();const st=document.getElementById('stage')||document.querySelector('.scene');if(st){const d=document.createElement('div');d.className='mpop';d.textContent='🏅 +1';st.appendChild(d);setTimeout(()=>d.remove(),1550)}}
+function earnMedal(){medals[companion]=(medals[companion]||0)+1;save();const st=document.getElementById('stage')||document.querySelector('.scene');const pill=document.getElementById('medalPill');if(st){const d=document.createElement('div');d.className='mpop';d.textContent='🏅 +1';st.appendChild(d);setTimeout(()=>d.remove(),1550)}if(st&&pill){const r=st.getBoundingClientRect(),p=pill.getBoundingClientRect();const f=document.createElement('div');f.textContent='🏅';f.style.cssText='position:fixed;z-index:99;font-size:40px;left:'+(r.left+r.width/2-20)+'px;top:'+(r.top+r.height/2-20)+'px;pointer-events:none';document.body.appendChild(f);const dx=p.left+p.width/2-(r.left+r.width/2),dy=p.top+p.height/2-(r.top+r.height/2);f.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+dx+'px,'+dy+'px) scale(.45)',opacity:.95}],{duration:850,easing:'cubic-bezier(.2,.7,.3,1)',delay:300}).onfinish=()=>{f.remove();pill.textContent='🏅 '+totalMedals();pill.animate([{transform:'scale(1)'},{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:350})}}}
 function t(){return S[ui]}
 function uiCol(){return ui==='es'?1:0}
 function tgtCol(){let u=uiCol();return target===u?(u===0?1:0):target}
@@ -150,37 +150,39 @@ function unlocked(c){return passes>=c.need}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function speak(txt){try{const u=new SpeechSynthesisUtterance(txt);u.lang=LANGS[tgtCol()].c;u.rate=0.92;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 const app=document.getElementById('app');
-function topbar(){return '<div class="topbar"><span class="brand">DRAGUITO</span><span><span class="pill">⭐ '+stars+'</span> <span class="pill">🏅 '+totalMedals()+'</span> <button class="pill" onclick="toggleUI()">'+(ui==='es'?'EN':'ES')+'</button></span></div>'}
+function topbar(){return '<div class="topbar"><span class="brand">DRAGUITO</span><span><span class="pill">⭐ '+stars+'</span> <span class="pill" id="medalPill">🏅 '+totalMedals()+'</span> <button class="pill" onclick="toggleUI()">'+(ui==='es'?'EN':'ES')+'</button></span></div>'}
 function toggleUI(){ui=ui==='es'?'en':'es';save();home()}
 function setTarget(i){target=i;save();home()}
 function setCompanion(id){companion=id;save();home()}
-function playClip(src,loop,onend){const v=document.getElementById('stageVid');if(!v)return;
- if(v.getAttribute('src')===src){v.loop=loop;v.onended=onend||null;return}
- v.onended=null;v.loop=loop;v.src=src;v.play().catch(()=>{});v.onended=onend||null}
-function preloads(cid,c){let h='<video class="pre" preload="auto" muted playsinline src="assets/'+cid+'-happy.mp4"></video><video class="pre" preload="auto" muted playsinline src="assets/'+cid+'-sad.mp4"></video>';if(c.think)h+='<video class="pre" preload="auto" muted playsinline src="assets/'+cid+'-think.mp4"></video>';return h}
+let qOpen=false;
+function segRange(c,name){if(!c||!c.seg)return null;return c.seg[name]||c.seg.idle}
+function setState(name,once){const v=document.getElementById('stageVid');if(!v)return;const c=charById(companion);const r=segRange(c,name);if(!r)return;v.dataset.s0=r[0];v.dataset.s1=r[1];v.dataset.once=once?'1':'';if(v.currentTime<r[0]||v.currentTime>=r[1]-0.05)v.currentTime=r[0]+0.02;v.play().catch(()=>{})}
+function baseState(){const c=charById(companion);return(qOpen&&c&&c.seg&&c.seg.think)?'think':'idle'}
+setInterval(()=>{const v=document.getElementById('stageVid');if(v&&v.dataset.s1!=null&&!v.paused&&v.currentTime>=parseFloat(v.dataset.s1)-0.08){if(v.dataset.once)setState(baseState(),false);else v.currentTime=parseFloat(v.dataset.s0)+0.02}document.querySelectorAll('video.segv').forEach(w=>{if(w.dataset.s1!=null&&!w.paused&&w.currentTime>=parseFloat(w.dataset.s1)-0.08)w.currentTime=parseFloat(w.dataset.s0)+0.02})},90);
+function fireworks(){const st=document.getElementById('stage')||document.querySelector('.scene');if(!st)return;const cols=['#ff5252','#ffd740','#69f0ae','#40c4ff','#e040fb','#ffab40'];for(let b=0;b<3;b++){const cx=20+Math.random()*60,cy=15+Math.random()*35;setTimeout(()=>{for(let i=0;i<14;i++){const s=document.createElement('span');s.style.cssText='position:absolute;z-index:6;width:9px;height:9px;border-radius:50%;pointer-events:none;background:'+cols[Math.floor(Math.random()*cols.length)]+';left:'+cx+'%;top:'+cy+'%';st.appendChild(s);const a=Math.random()*Math.PI*2,d=50+Math.random()*80;s.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+Math.cos(a)*d+'px,'+(Math.sin(a)*d+30)+'px)',opacity:0}],{duration:750+Math.random()*350,easing:'cubic-bezier(.1,.8,.3,1)'}).onfinish=()=>s.remove()}},b*180)}}
 function stageHTML(cid,msg,tall){const c=charById(cid);const cls='stage'+(tall?' tall':'');
- if(c.video)return '<div class="'+cls+'" id="stage" style="background-image:url(assets/'+cid+'.webp)"><video id="stageVid" autoplay muted loop playsinline style="object-fit:'+(c.fit||'cover')+'" poster="assets/'+cid+'.webp" src="assets/'+cid+'-idle.mp4"></video><span class="stage-msg">'+(msg||'')+'</span></div>';
+ if(c.video)return '<div class="'+cls+'" id="stage" style="background-image:url(assets/'+cid+'.webp)"><video id="stageVid" autoplay muted loop playsinline data-s0="0" data-s1="10" style="object-fit:'+(c.fit||'cover')+'" poster="assets/'+cid+'.webp" src="assets/'+cid+'.mp4"></video><span class="stage-msg">'+(msg||'')+'</span></div>';
  return '<div class="'+cls+'" id="stage"><div class="stage-img breathe" style="background-image:url(assets/'+cid+'.webp)"></div><span class="stage-msg">'+(msg||'')+'</span></div>'}
 function stageOpen(cid){const c=charById(cid);
- if(c.video)return '<div class="stage qstage" id="stage"><div class="bgblur" style="background:'+c.bg+'"></div><video id="stageVid" autoplay muted loop playsinline style="object-fit:'+(c.fit||'contain')+'" poster="assets/'+cid+'.webp" src="assets/'+cid+'-idle.mp4"></video>'+preloads(cid,c);
+ if(c.video)return '<div class="stage qstage" id="stage"><div class="bgblur" style="background:'+c.bg+'"></div><video id="stageVid" autoplay muted loop playsinline data-s0="0" data-s1="10" style="object-fit:'+(c.fit||'contain')+'" poster="assets/'+cid+'.webp" src="assets/'+cid+'.mp4"></video>';
  return '<div class="stage qstage" id="stage"><div class="bgblur" style="background:'+c.bg+'"></div><div class="stage-img breathe" style="background-image:url(assets/'+cid+'.webp)"></div>'}
 function react(ok,msg){const st=document.getElementById('stage');if(!st)return;const c=charById(companion);
  const m=st.querySelector('.stage-msg');if(m&&msg)m.textContent=msg;
- if(c.video){const v=document.getElementById('stageVid');if(v)v.classList.remove('thinking');playClip('assets/'+c.id+(ok?'-happy.mp4':'-sad.mp4'),false,()=>playClip('assets/'+c.id+'-idle.mp4',true))}
- else{st.classList.remove('happy','sad');void st.offsetWidth;st.classList.add(ok?'happy':'sad');setTimeout(()=>st.classList.remove('happy','sad'),1800)}}
+ if(c.video){const v=document.getElementById('stageVid');if(v)v.classList.remove('thinking');setState(ok?'happy':'sad',true)}
+ else{st.classList.remove('happy','sad');void st.offsetWidth;st.classList.add(ok?'happy':'sad');setTimeout(()=>st.classList.remove('happy','sad'),1800)}if(ok)fireworks()}
 function think(){const st=document.getElementById('stage');if(!st)return;const c=charById(companion);
- if(c.video){if(c.think)playClip('assets/'+c.id+'-think.mp4',true);else{const v=document.getElementById('stageVid');if(v)v.classList.add('thinking')}}
+ if(c.video){if(c.seg&&c.seg.think)setState('think',false);else{const v=document.getElementById('stageVid');if(v)v.classList.add('thinking')}}
  else{const im=st.querySelector('.stage-img');if(im)im.classList.add('thinking')}}
-function home(){const c=charById(companion);const tr=t();
+function home(){qOpen=false;const c=charById(companion);const tr=t();
  app.innerHTML=topbar()
- +'<div class="hero" style="background-image:url(assets/draguito.webp);background-size:cover;background-position:50% 30%"><video autoplay muted loop playsinline poster="assets/draguito.webp" src="assets/draguito-idle.mp4"></video><div class="shade"><h1>DRAGUITO</h1><br><span class="greet">'+tr.greet+'</span></div></div>'
+ +'<div class="hero" style="background-image:url(assets/draguito.webp);background-size:cover;background-position:50% 30%"><video class="segv" data-s0="0" data-s1="10" autoplay muted loop playsinline poster="assets/draguito.webp" src="assets/draguito.mp4"></video><div class="shade"><h1>DRAGUITO</h1><br><span class="greet">'+tr.greet+'</span></div></div>'
  +'<div class="sub" style="margin-top:12px">'+tr.learn+'</div><div class="langrow">'+LANGS.map((L,i)=>'<button class="langchip'+(i===target?' on':'')+'" onclick="setTarget('+i+')">'+L.f+' '+L.n+'</button>').join('')+'</div>'
  +'<div class="companion"><img src="assets/'+c.id+'.webp"><div><b>'+(ui==='es'?c.es:c.en)+' '+c.e+'</b><br><small>'+tr.withYou+'</small></div><button onclick="collection(true)">'+tr.change+'</button></div>'
  +'<button class="bigbtn go" onclick="gamesMenu()"><span class="ic">🎮</span><span>'+tr.play+'<small>'+tr.playSub+'</small></span></button>'
  +'<button class="bigbtn adv" onclick="startAdventure()"><span class="ic">🗺️</span><span>'+tr.adv+'<small>'+tr.advSub+'</small></span></button>'
  +'<button class="bigbtn" onclick="collection(false)"><span class="ic">🐾</span><span>'+tr.chars+'<small>'+tr.charsSub+' · '+tr.passed+': '+passes+'</small></span></button>';
  window.scrollTo(0,0)}
-function gamesMenu(){const tr=t();
+function gamesMenu(){qOpen=false;const tr=t();
  app.innerHTML=topbar()+'<h2 class="title">🎮 '+tr.play+'</h2>'+stageHTML(companion,tr.choose)
  +'<button class="bigbtn" onclick="startQuiz(\'listen\')"><span class="ic">👂</span><span>'+tr.listen+'<small>'+tr.listenSub+'</small></span></button>'
  +'<button class="bigbtn" onclick="startQuiz(\'words\')"><span class="ic">🔤</span><span>'+tr.words+'<small>'+tr.wordsSub+'</small></span></button>'
@@ -207,7 +209,7 @@ function makeQ(mode){const tc=tgtCol(),uc=uiCol();let item;
  return {item,correct,opts:shuffle(opts),mode}}
 function startQuiz(mode){Q={mode,round:0,score:0,cur:null};nextQ()}
 function nextQ(){const tr=t();if(Q.round>=5)return quizEnd();
- Q.cur=makeQ(Q.mode);Q.round++;Q.tried=false;
+ Q.cur=makeQ(Q.mode);Q.round++;Q.tried=false;qOpen=true;
  const q=Q.cur;let prompt='';
  if(Q.mode==='listen')prompt='<button class="speakbtn" onclick="speak(Q.cur.item.row[tgtCol()])">🔊</button><div class="qsub">'+tr.tap+'</div>';
  else if(Q.mode==='words')prompt='<div class="qprompt">'+q.item.row[uiCol()]+'</div><div class="qsub">'+tr.pickWord+'</div>';
@@ -222,7 +224,7 @@ function answer(btn,val){const tr=t();const q=Q.cur;const ok=val===q.correct;
  document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.textContent===q.correct)b.classList.add('right')});
  if(!Q.tried)Q.score++;stars++;earnMedal();react(true,tr.great);document.getElementById('fb').textContent='🎉 '+tr.great;
  save();setTimeout(nextQ,1500)}
-function quizEnd(){const tr=t();const passed=true;let newChar=null;
+function quizEnd(){qOpen=false;const tr=t();const passed=true;let newChar=null;
  const before=CAST.filter(unlocked).length;
  if(passed){passes++;const after=CAST.filter(unlocked);if(after.length>before)newChar=after[after.length-1]}
  save();const c=charById(companion);
@@ -236,7 +238,7 @@ function unlockOverlay(c){const tr=t();
  ov.innerHTML='<div class="sheet"><img src="assets/'+c.id+'.webp"><h2>🎉 '+tr.newChar+'</h2><p style="font-size:20px;font-weight:900">'+(ui==='es'?c.es:c.en)+' '+c.e+'</p><div class="btnrow"><button class="btn" onclick="this.closest(\'.overlay\').remove();collection(false)">'+tr.seeIt+'</button><button class="btn ghost" onclick="this.closest(\'.overlay\').remove()">'+tr.keep+'</button></div></div>';
  document.body.appendChild(ov)}
 let MEM=null;
-function startMemory(){const tr=t();const tc=tgtCol(),uc=uiCol();
+function startMemory(){qOpen=false;const tr=t();const tc=tgtCol(),uc=uiCol();
  const items=shuffle(poolItems()).slice(0,6);
  let cards=[];items.forEach((it,i)=>{cards.push({k:i,txt:it.row[tc],lang:'t'});cards.push({k:i,txt:it.row[uc],lang:'u'})});
  MEM={cards:shuffle(cards),open:[],done:0,lock:false};
@@ -253,8 +255,8 @@ function flipCard(i){if(MEM.lock)return;const cd=MEM.cards[i];const el=document.
 let ADV=null;
 function startAdventure(){ADV={step:0,cur:null};advQ()}
 function advQ(){const tr=t();if(ADV.step>=10)return advEnd();
- const mode=Math.random()<0.5?'listen':'words';ADV.cur=makeQ(mode);const q=ADV.cur;const c=charById(companion);
- const tokenMedia=c.video?'<video autoplay muted loop playsinline poster="assets/'+c.id+'.webp" src="assets/'+c.id+'-idle.mp4"></video>':'<img src="assets/'+c.id+'.webp">';
+ const mode=Math.random()<0.5?'listen':'words';ADV.cur=makeQ(mode);const q=ADV.cur;qOpen=true;const c=charById(companion);
+ const tokenMedia=c.video?'<video class="segv" data-s0="0" data-s1="10" autoplay muted loop playsinline poster="assets/'+c.id+'.webp" src="assets/'+c.id+'.mp4"></video>':'<img src="assets/'+c.id+'.webp">';
  let prompt='';
  if(mode==='listen')prompt='<button class="speakbtn" onclick="speak(ADV.cur.item.row[tgtCol()])">🔊</button><div class="qsub">'+tr.tap+'</div>';
  else prompt='<div class="qprompt">'+q.item.row[uiCol()]+'</div><div class="qsub">'+tr.pickWord+'</div>';
@@ -268,7 +270,7 @@ function advAnswer(btn,val){const tr=t();const q=ADV.cur;const ok=val===q.correc
  document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.textContent===q.correct)b.classList.add('right')});
  const tok=document.getElementById('token');
  ADV.step++;stars++;earnMedal();if(tok){tok.classList.add('hop');tok.style.left='calc('+(4+ADV.step*9.4)+'% - 0px)'}document.getElementById('fb').textContent='🎉 '+tr.great;save();setTimeout(advQ,1400)}
-function advEnd(){const tr=t();const before=CAST.filter(unlocked).length;passes++;const after=CAST.filter(unlocked);let newChar=null;if(after.length>before)newChar=after[after.length-1];save();const c=charById(companion);
+function advEnd(){qOpen=false;const tr=t();const before=CAST.filter(unlocked).length;passes++;const after=CAST.filter(unlocked);let newChar=null;if(after.length>before)newChar=after[after.length-1];save();const c=charById(companion);
  app.innerHTML=topbar()+'<h2 class="title">🏆 '+tr.finish+'</h2>'+stageHTML(companion,'')
  +'<div class="qbox"><p class="qprompt">'+(ui==='es'?c.es:c.en)+' '+tr.advDone+'</p><p class="sub">⭐ 10 / 10</p><div class="btnrow"><button class="btn" onclick="startAdventure()">'+tr.again+'</button><button class="btn ghost" onclick="home()">🏠 '+tr.home+'</button></div></div>';
  react(true,'');if(newChar)setTimeout(()=>unlockOverlay(newChar),900);
