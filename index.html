@@ -41,6 +41,13 @@ button{font-family:inherit;cursor:pointer;border:none}
 .stage.tall video,.stage.tall .stage-img{height:57vh;min-height:390px}
 .thinking{animation:think 3.6s ease-in-out infinite;transform-origin:50% 92%}
 @keyframes think{0%,100%{transform:rotate(0deg) translateY(0)}30%{transform:rotate(1.6deg) translateY(7px)}55%{transform:rotate(0deg) translateY(0)}80%{transform:rotate(-1.2deg) translateY(5px)}}
+.stage.full{height:calc(100dvh - 118px);min-height:520px;margin:0 -12px;border-radius:0}
+.scene.full{height:calc(100dvh - 168px);min-height:470px;margin:0 -12px;border-radius:0}
+.scene.full .track{bottom:auto;top:14px}
+.scene.full .token{bottom:auto;top:46px}
+.dock{position:absolute;left:8px;right:8px;bottom:8px;z-index:6}
+.dock .qbox{margin-top:0;background:#ffffffF5}
+.pre{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0}
 .mpop{position:absolute;right:14px;top:12px;z-index:6;font-size:24px;font-weight:900;color:#8a5a00;background:#ffe9a8;border:3px solid #f2b705;padding:5px 13px;border-radius:999px;animation:rise 1.5s ease forwards;pointer-events:none}
 @keyframes rise{0%{transform:translateY(12px) scale(.6);opacity:0}25%{opacity:1;transform:translateY(0) scale(1.12)}70%{opacity:1}100%{transform:translateY(-30px);opacity:0}}
 .breathe{animation:breathe 3.8s ease-in-out infinite}
@@ -125,9 +132,6 @@ let medals=store.medals||{};
 function save(){store={ui,target,passes,stars,companion,medals};localStorage.setItem('draguito-v1',JSON.stringify(store))}
 function totalMedals(){return Object.values(medals).reduce((a,b)=>a+b,0)}
 function earnMedal(){medals[companion]=(medals[companion]||0)+1;save();const st=document.getElementById('stage')||document.querySelector('.scene');if(st){const d=document.createElement('div');d.className='mpop';d.textContent='🏅 +1';st.appendChild(d);setTimeout(()=>d.remove(),1550)}}
-function think(){const st=document.getElementById('stage');if(!st)return;const c=charById(companion);
- if(c.video){if(c.think)playClip('assets/'+c.id+'-think.mp4',true);else{const v=vidEl(SV.cur);if(v)v.classList.add('thinking')}}
- else{const im=st.querySelector('.stage-img');if(im)im.classList.add('thinking')}}
 function t(){return S[ui]}
 function uiCol(){return ui==='es'?1:0}
 function tgtCol(){let u=uiCol();return target===u?(u===0?1:0):target}
@@ -140,20 +144,23 @@ function topbar(){return '<div class="topbar"><span class="brand">DRAGUITO</span
 function toggleUI(){ui=ui==='es'?'en':'es';save();home()}
 function setTarget(i){target=i;save();home()}
 function setCompanion(id){companion=id;save();home()}
-let SV={cur:'A'};
-function vidEl(w){return document.getElementById('stageVid'+w)}
-function playClip(src,loop,onend){const a=vidEl(SV.cur),b=vidEl(SV.cur==='A'?'B':'A');if(!a||!b)return;
- if(a.getAttribute('src')===src){a.loop=loop;a.onended=onend||null;return}
- b.onended=null;b.loop=loop;b.poster='assets/'+companion+'.webp';b.src=src;
- const go=()=>{b.play().catch(()=>{});b.classList.add('on');a.classList.remove('on');SV.cur=(SV.cur==='A'?'B':'A');b.onended=onend||null;setTimeout(()=>{try{a.pause();a.onended=null}catch(e){}},420);b.removeEventListener('canplay',go)};
- b.addEventListener('canplay',go);b.load()}
-function stageHTML(cid,msg,tall){const c=charById(cid);const cls='stage'+(tall?' tall':'');SV={cur:'A'};
- if(c.video)return '<div class="'+cls+'" id="stage" style="background-image:url(assets/'+cid+'.webp)"><video id="stageVidA" class="sv on" autoplay muted loop playsinline poster="assets/'+cid+'.webp" src="assets/'+cid+'-idle.mp4"></video><video id="stageVidB" class="sv" muted playsinline></video><span class="stage-msg">'+(msg||'')+'</span></div>';
+function playClip(src,loop,onend){const v=document.getElementById('stageVid');if(!v)return;
+ if(v.getAttribute('src')===src){v.loop=loop;v.onended=onend||null;return}
+ v.onended=null;v.loop=loop;v.src=src;v.play().catch(()=>{});v.onended=onend||null}
+function preloads(cid,c){let h='<video class="pre" preload="auto" muted playsinline src="assets/'+cid+'-happy.mp4"></video><video class="pre" preload="auto" muted playsinline src="assets/'+cid+'-sad.mp4"></video>';if(c.think)h+='<video class="pre" preload="auto" muted playsinline src="assets/'+cid+'-think.mp4"></video>';return h}
+function stageHTML(cid,msg,tall){const c=charById(cid);const cls='stage'+(tall?' tall':'');
+ if(c.video)return '<div class="'+cls+'" id="stage" style="background-image:url(assets/'+cid+'.webp)"><video id="stageVid" autoplay muted loop playsinline poster="assets/'+cid+'.webp" src="assets/'+cid+'-idle.mp4"></video><span class="stage-msg">'+(msg||'')+'</span></div>';
  return '<div class="'+cls+'" id="stage"><div class="stage-img breathe" style="background-image:url(assets/'+cid+'.webp)"></div><span class="stage-msg">'+(msg||'')+'</span></div>'}
+function stageOpen(cid){const c=charById(cid);
+ if(c.video)return '<div class="stage full" id="stage" style="background-image:url(assets/'+cid+'.webp)"><video id="stageVid" autoplay muted loop playsinline poster="assets/'+cid+'.webp" src="assets/'+cid+'-idle.mp4"></video>'+preloads(cid,c);
+ return '<div class="stage full" id="stage"><div class="stage-img breathe" style="background-image:url(assets/'+cid+'.webp);height:100%"></div>'}
 function react(ok,msg){const st=document.getElementById('stage');if(!st)return;const c=charById(companion);
  const m=st.querySelector('.stage-msg');if(m&&msg)m.textContent=msg;
- if(c.video){const a=vidEl(SV.cur);if(a)a.classList.remove('thinking');playClip('assets/'+c.id+(ok?'-happy.mp4':'-sad.mp4'),false,()=>playClip('assets/'+c.id+'-idle.mp4',true))}
+ if(c.video){const v=document.getElementById('stageVid');if(v)v.classList.remove('thinking');playClip('assets/'+c.id+(ok?'-happy.mp4':'-sad.mp4'),false,()=>playClip('assets/'+c.id+'-idle.mp4',true))}
  else{st.classList.remove('happy','sad');void st.offsetWidth;st.classList.add(ok?'happy':'sad');setTimeout(()=>st.classList.remove('happy','sad'),1800)}}
+function think(){const st=document.getElementById('stage');if(!st)return;const c=charById(companion);
+ if(c.video){if(c.think)playClip('assets/'+c.id+'-think.mp4',true);else{const v=document.getElementById('stageVid');if(v)v.classList.add('thinking')}}
+ else{const im=st.querySelector('.stage-img');if(im)im.classList.add('thinking')}}
 function home(){const c=charById(companion);const tr=t();
  app.innerHTML=topbar()
  +'<div class="hero" style="background-image:url(assets/draguito.webp);background-size:cover;background-position:50% 30%"><video autoplay muted loop playsinline poster="assets/draguito.webp" src="assets/draguito-idle.mp4"></video><div class="shade"><h1>DRAGUITO</h1><br><span class="greet">'+tr.greet+'</span></div></div>'
@@ -195,8 +202,8 @@ function nextQ(){const tr=t();if(Q.round>=5)return quizEnd();
  if(Q.mode==='listen')prompt='<button class="speakbtn" onclick="speak(Q.cur.item.row[tgtCol()])">🔊</button><div class="qsub">'+tr.tap+'</div>';
  else if(Q.mode==='words')prompt='<div class="qprompt">'+q.item.row[uiCol()]+'</div><div class="qsub">'+tr.pickWord+'</div>';
  else prompt='<div class="qprompt" style="font-size:74px">'+q.item.emoji+'</div><div class="qsub">'+tr.pickWord+'</div>';
- app.innerHTML=topbar()+stageHTML(companion,'',true)
- +'<div class="qbox">'+prompt+'<div class="opts">'+q.opts.map(o=>'<button class="opt" onclick="answer(this,\''+o.replace(/'/g,"\\'")+'\')">'+o+'</button>').join('')+'</div><div class="feedback" id="fb"></div><div class="progress">'+tr.round+' '+Q.round+' / 5 · ⭐ '+Q.score+'</div></div>';
+ app.innerHTML=topbar()+stageOpen(companion)
+ +'<div class="dock"><div class="qbox">'+prompt+'<div class="opts">'+q.opts.map(o=>'<button class="opt" onclick="answer(this,\''+o.replace(/'/g,"\\'")+'\')">'+o+'</button>').join('')+'</div><div class="feedback" id="fb"></div><div class="progress">'+tr.round+' '+Q.round+' / 5 · ⭐ '+Q.score+'</div></div></div></div>';
  if(Q.mode==='listen')setTimeout(()=>speak(q.item.row[tgtCol()]),450);
  think();
  window.scrollTo(0,0)}
@@ -242,8 +249,8 @@ function advQ(){const tr=t();if(ADV.step>=10)return advEnd();
  if(mode==='listen')prompt='<button class="speakbtn" onclick="speak(ADV.cur.item.row[tgtCol()])">🔊</button><div class="qsub">'+tr.tap+'</div>';
  else prompt='<div class="qprompt">'+q.item.row[uiCol()]+'</div><div class="qsub">'+tr.pickWord+'</div>';
  app.innerHTML=topbar()+'<h2 class="title">🗺️ '+tr.adv+'</h2>'
- +'<div class="scene" style="background-image:url(assets/'+c.id+'.webp)"><div class="token" id="token" style="left:calc('+(4+ADV.step*9.4)+'% - 0px)">'+tokenMedia+'</div><div class="track">'+Array.from({length:10},(_,i)=>'<span class="dot'+(i<ADV.step?' done':'')+'"></span>').join('')+'</div></div>'
- +'<div class="qbox">'+prompt+'<div class="opts">'+q.opts.map(o=>'<button class="opt" onclick="advAnswer(this,\''+o.replace(/'/g,"\\'")+'\')">'+o+'</button>').join('')+'</div><div class="feedback" id="fb"></div><div class="progress">⭐ '+ADV.step+' / 10</div></div>';
+ +'<div class="scene full" style="background-image:url(assets/'+c.id+'.webp)"><div class="token" id="token" style="left:calc('+(4+ADV.step*9.4)+'% - 0px)">'+tokenMedia+'</div><div class="track">'+Array.from({length:10},(_,i)=>'<span class="dot'+(i<ADV.step?' done':'')+'"></span>').join('')+'</div>'
+ +'<div class="dock"><div class="qbox">'+prompt+'<div class="opts">'+q.opts.map(o=>'<button class="opt" onclick="advAnswer(this,\''+o.replace(/'/g,"\\'")+'\')">'+o+'</button>').join('')+'</div><div class="feedback" id="fb"></div><div class="progress">⭐ '+ADV.step+' / 10</div></div></div></div>';
  if(mode==='listen')setTimeout(()=>speak(q.item.row[tgtCol()]),450);
  window.scrollTo(0,0)}
 function advAnswer(btn,val){const tr=t();const q=ADV.cur;const ok=val===q.correct;
